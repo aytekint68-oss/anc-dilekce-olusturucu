@@ -1122,7 +1122,7 @@
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
     <div class="app-header-title">
-      <h1>Arzuhalci V1.5</h1>
+      <h1>Arzuhalci V1.6</h1>
       <p>Autoritatea Națională pentru Cetățenie (ANC) — Formular nr. 6 &amp; Formular nr. 19</p>
     </div>
     <div class="header-actions">
@@ -1343,7 +1343,7 @@
           </button>
 
           <div id="validationStatus" class="validation-status" role="status" aria-live="polite">
-            Zorunlu (*) alanları doldurduğunuzda PDF indirme aktifleşecektir.
+            Zorunlu (*) alanları doldurduğunuzda PDF/Word indirme aktifleşecektir.
           </div>
 
           <p class="kvkk-footer-note">
@@ -2274,7 +2274,7 @@
       /**
        * Belgeyi A4 PDF olarak kaydetmek/yazdırmak için dosya adını ayarlar ve tarayıcı PDF penceresini açar.
        */
-      function downloadWordDocument(skipValidation = false) {
+      function downloadPdfDocument(skipValidation = false) {
         if (!skipValidation && !validateFormState()) {
           showToast('Lütfen önce tüm zorunlu (*) alanları doldurun.');
           return;
@@ -2470,8 +2470,8 @@
         `;
       }
 
-      function downloadWordDocument() {
-        if (!validateFormState()) {
+      function downloadWordDocument(skipValidation = false) {
+        if (!skipValidation && !validateFormState()) {
           showToast('Lütfen önce tüm zorunlu (*) alanları doldurun.');
           return;
         }
@@ -2621,6 +2621,10 @@
           showToast(`${activeFormType === 'F6' ? 'Formular nr. 6' : 'Formular nr. 19'} Word (.doc) dosyası indirildi.`);
         } catch (error) {
           console.error('Word oluşturma hatası:', error);
+          showToast('Word dosyası oluşturulurken bir hata oluştu.');
+        }
+      }
+
       btnDownloadDoc.addEventListener('click', () => downloadWordDocument(false));
 
       document.getElementById('btnToolbarWord').addEventListener('click', () => {
