@@ -816,6 +816,16 @@
       background: #115e59;
     }
 
+    .zoom-btn.word-btn {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .zoom-btn.word-btn:hover {
+      background: #1e40af;
+    }
+
     .preview-viewport {
       flex: 1;
       overflow: auto;
@@ -1112,7 +1122,7 @@
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
     <div class="app-header-title">
-      <h1>Arzuhalci V1.4</h1>
+      <h1>Arzuhalci V1.5</h1>
       <p>Autoritatea Națională pentru Cetățenie (ANC) — Formular nr. 6 &amp; Formular nr. 19</p>
     </div>
     <div class="header-actions">
@@ -1433,6 +1443,7 @@
           <button type="button" id="btnZoomFit" class="zoom-btn active">Ekrana Sığdır</button>
           <button type="button" id="btnZoom100" class="zoom-btn">%100 Boyut</button>
           <button type="button" id="btnPrintPdf" class="zoom-btn print-btn">PDF İndir / Yazdır</button>
+          <button type="button" id="btnToolbarWord" class="zoom-btn word-btn">Word İndir (.doc)</button>
         </div>
       </div>
 
@@ -2263,7 +2274,7 @@
       /**
        * Belgeyi A4 PDF olarak kaydetmek/yazdırmak için dosya adını ayarlar ve tarayıcı PDF penceresini açar.
        */
-      function downloadPdfDocument(skipValidation = false) {
+      function downloadWordDocument(skipValidation = false) {
         if (!skipValidation && !validateFormState()) {
           showToast('Lütfen önce tüm zorunlu (*) alanları doldurun.');
           return;
@@ -2610,11 +2621,11 @@
           showToast(`${activeFormType === 'F6' ? 'Formular nr. 6' : 'Formular nr. 19'} Word (.doc) dosyası indirildi.`);
         } catch (error) {
           console.error('Word oluşturma hatası:', error);
-          showToast('Word dosyası oluşturulurken bir hata oluştu.');
-        }
-      }
+      btnDownloadDoc.addEventListener('click', () => downloadWordDocument(false));
 
-      btnDownloadDoc.addEventListener('click', downloadWordDocument);
+      document.getElementById('btnToolbarWord').addEventListener('click', () => {
+        downloadWordDocument(true);
+      });
 
       // Başlangıçta Formular 6 modunda başlat
       switchFormType('F6');
