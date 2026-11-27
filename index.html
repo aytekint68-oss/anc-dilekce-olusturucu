@@ -106,13 +106,19 @@
     }
 
     /* ==========================================================================
-       3. ANA İKİ SÜTUNLU ÇALIŞMA ALANI (SOL: 450PX FORM, SAĞ: CANLI A4 ÖN İZLEME)
+       3. ANA İKİ SÜTUNLU ÇALIŞMA ALANI (SOL: 560PX FORM, SAĞ: CANLI A4 ÖN İZLEME)
        ========================================================================== */
     .main-workspace {
       display: grid;
-      grid-template-columns: 450px 1fr;
+      grid-template-columns: 560px 1fr;
       flex: 1;
       min-height: calc(100vh - 58px);
+    }
+
+    @media (max-width: 1200px) {
+      .main-workspace {
+        grid-template-columns: 490px 1fr;
+      }
     }
 
     @media (max-width: 1023px) {
@@ -1122,7 +1128,7 @@
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
     <div class="app-header-title">
-      <h1>Arzuhalci V1.6</h1>
+      <h1>Arzuhalci V1.7</h1>
       <p>Autoritatea Națională pentru Cetățenie (ANC) — Formular nr. 6 &amp; Formular nr. 19</p>
     </div>
     <div class="header-actions">
