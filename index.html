@@ -106,29 +106,28 @@
     }
 
     /* ==========================================================================
-       3. ANA İKİ SÜTUNLU ÇALIŞMA ALANI (SOL: 560PX FORM, SAĞ: CANLI A4 ÖN İZLEME)
+       3. ANA İKİ SÜTUNLU ÇALIŞMA ALANI (SÜRÜKLENEBİLİR AYIRICI İLE GENİŞLETİLEBİLİR)
        ========================================================================== */
     .main-workspace {
-      display: grid;
-      grid-template-columns: 560px 1fr;
+      display: flex;
       flex: 1;
       min-height: calc(100vh - 58px);
-    }
-
-    @media (max-width: 1200px) {
-      .main-workspace {
-        grid-template-columns: 490px 1fr;
-      }
+      overflow: hidden;
     }
 
     @media (max-width: 1023px) {
       .main-workspace {
-        grid-template-columns: 1fr;
+        flex-direction: column;
         min-height: auto;
+        overflow: visible;
       }
     }
 
     .form-panel {
+      width: 560px;
+      min-width: 360px;
+      max-width: 78vw;
+      flex-shrink: 0;
       background-color: var(--bg-panel);
       border-right: 1px solid var(--border-color);
       padding: 18px;
@@ -136,12 +135,66 @@
       max-height: calc(100vh - 58px);
     }
 
+    @media (max-width: 1200px) {
+      .form-panel {
+        width: 490px;
+      }
+    }
+
     @media (max-width: 1023px) {
       .form-panel {
+        width: 100% !important;
+        min-width: 0;
+        max-width: 100%;
         max-height: none;
         border-right: none;
         border-bottom: 3px solid #1e293b;
       }
+    }
+
+    /* Sürüklenebilir Panel Ayırıcı Çubuğu (Splitter) */
+    .panel-resizer {
+      width: 8px;
+      background-color: #cbd5e1;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+      user-select: none;
+      touch-action: none;
+      position: relative;
+      z-index: 15;
+    }
+
+    .panel-resizer::after {
+      content: "";
+      width: 2px;
+      height: 36px;
+      border-left: 1px solid #64748b;
+      border-right: 1px solid #64748b;
+    }
+
+    .panel-resizer:hover,
+    .panel-resizer.is-dragging {
+      background-color: var(--primary);
+    }
+
+    .panel-resizer:hover::after,
+    .panel-resizer.is-dragging::after {
+      border-color: #ffffff;
+    }
+
+    @media (max-width: 1023px) {
+      .panel-resizer {
+        display: none;
+      }
+    }
+
+    body.is-resizing {
+      cursor: col-resize !important;
+      user-select: none !important;
     }
 
     /* Sol Panel Üstü Form Seçim Kartları */
@@ -746,6 +799,8 @@
        4. SAĞ PANEL: CANLI A4 ÖN İZLEME ALANI (#334155 KOYU SLATE ARKA PLAN)
        ========================================================================== */
     .preview-panel {
+      flex: 1;
+      min-width: 280px;
       background-color: var(--bg-preview);
       display: flex;
       flex-direction: column;
@@ -1128,7 +1183,7 @@
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
     <div class="app-header-title">
-      <h1>Arzuhalci V1.7</h1>
+      <h1>Arzuhalci V1.8</h1>
       <p>Autoritatea Națională pentru Cetățenie (ANC) — Formular nr. 6 &amp; Formular nr. 19</p>
     </div>
     <div class="header-actions">
@@ -1139,10 +1194,10 @@
   </header>
 
   <!-- ANA ÇALIŞMA ALANI -->
-  <main class="main-workspace">
+  <main class="main-workspace" id="mainWorkspace">
 
     <!-- SOL PANEL: FORM SEÇİMİ VE KULLANICI BİLGİ GİRİŞİ -->
-    <section class="form-panel" aria-label="Dilekçe Bilgi Formu">
+    <section class="form-panel" id="formPanel" aria-label="Dilekçe Bilgi Formu">
 
       <!-- 1. Dilekçe Türü Seçimi (Formular 6 veya Formular 19) -->
       <div class="selector-section">
@@ -1437,6 +1492,9 @@
         </div>
       </div>
     </section>
+
+    <!-- SÜRÜKLENEBİLİR PANEL GENİŞLİK AYIRICISI -->
+    <div class="panel-resizer" id="panelResizer" role="separator" aria-orientation="vertical" aria-label="Sol panel genişliğini ayarlamak için sağa veya sola sürükleyin" title="Genişletmek için sağa/sola sürükleyin (Çift tıklama: Varsayılan)"></div>
 
     <!-- SAĞ PANEL: CANLI A4 DİLEKÇE ÖN İZLEMESİ -->
     <section class="preview-panel" id="previewSection" aria-label="Canlı Dilekçe Ön İzlemesi">
@@ -2307,6 +2365,75 @@
       });
 
       window.addEventListener('resize', fitA4Preview);
+
+      // =========================================================================
+      // 6B. SOL PANEL SÜRÜKLENEBİLİR GENİŞLİK AYARI (RESIZER)
+      // =========================================================================
+      const mainWorkspace = document.getElementById('mainWorkspace');
+      const formPanel = document.getElementById('formPanel');
+      const panelResizer = document.getElementById('panelResizer');
+
+      if (mainWorkspace && formPanel && panelResizer) {
+        let isDraggingResizer = false;
+
+        const applyPanelWidth = (clientX) => {
+          const workspaceRect = mainWorkspace.getBoundingClientRect();
+          const minWidth = 360;
+          const maxWidth = Math.max(minWidth + 80, workspaceRect.width - 300);
+          let newWidth = clientX - workspaceRect.left;
+
+          if (newWidth < minWidth) newWidth = minWidth;
+          if (newWidth > maxWidth) newWidth = maxWidth;
+
+          formPanel.style.width = `${Math.round(newWidth)}px`;
+          fitA4Preview();
+        };
+
+        panelResizer.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          isDraggingResizer = true;
+          panelResizer.classList.add('is-dragging');
+          document.body.classList.add('is-resizing');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDraggingResizer) return;
+          applyPanelWidth(e.clientX);
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isDraggingResizer) return;
+          isDraggingResizer = false;
+          panelResizer.classList.remove('is-dragging');
+          document.body.classList.remove('is-resizing');
+        });
+
+        // Dokunmatik ekran desteği
+        panelResizer.addEventListener('touchstart', () => {
+          isDraggingResizer = true;
+          panelResizer.classList.add('is-dragging');
+          document.body.classList.add('is-resizing');
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (!isDraggingResizer || !e.touches || !e.touches[0]) return;
+          applyPanelWidth(e.touches[0].clientX);
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => {
+          if (!isDraggingResizer) return;
+          isDraggingResizer = false;
+          panelResizer.classList.remove('is-dragging');
+          document.body.classList.remove('is-resizing');
+        });
+
+        // Çift tıklandığında varsayılan genişliğe sıfırla
+        panelResizer.addEventListener('dblclick', () => {
+          formPanel.style.width = '';
+          fitA4Preview();
+          showToast('Panel genişliği varsayılan boyuta sıfırlandı.');
+        });
+      }
 
       // =========================================================================
       // 7. WORD (.DOC) DOSYASI OLUŞTURMA VE İNDİRME (FORMULAR 6 & FORMULAR 19)
