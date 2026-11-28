@@ -1,12 +1,1139 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arzuhalci (Formular nr. 6 &amp; 19)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-preview-area: #334155;
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius: 10px;
+      --left-panel-width: 560px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ÜST BAŞLIK */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .app-header-title h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .app-header-title p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .developer-badge {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .btn-header {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transition: all 0.2s;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-header-accent {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+    }
+
+    .btn-header-accent:hover {
+      background: #0284c7;
+    }
+
+    /* ANA DÜZEN VE SÜRÜKLENEBİLİR AYIRICI */
+    .main-workspace {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 66px);
+      width: 100%;
+    }
+
+    .form-panel {
+      width: var(--left-panel-width);
+      min-width: 340px;
+      max-width: 72vw;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-resizer {
+      width: 8px;
+      background: #e2e8f0;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .panel-resizer:hover,
+    .panel-resizer.is-dragging {
+      background: #93c5fd;
+    }
+
+    .panel-resizer::after {
+      content: '';
+      width: 2px;
+      height: 36px;
+      background: #64748b;
+      border-radius: 2px;
+    }
+
+    /* DİLEKÇE TÜRÜ SEÇİM KARTLARI */
+    .form-type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-card {
+      text-align: left;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .type-card:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .type-card.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.12);
+    }
+
+    .type-card-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .type-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .type-card-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* KVKK NOTU */
+    .privacy-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    /* FORM GRUPLARI */
+    .form-section {
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .hint-inline {
+      font-weight: 400;
+      color: #64748b;
+      font-size: 0.75rem;
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    .help-text {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* İNDİRME ALANI */
+    .download-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .validation-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .validation-status.is-valid {
+      color: #065f46;
+      background: #d1fae5;
+      border-color: #a7f3d0;
+    }
+
+    .btn-primary-download {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary-download:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary-download:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-word-alt {
+      width: 100%;
+      padding: 9px 14px;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-word-alt:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
+    .btn-word-alt:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    /* GÖNDERİM REHBERİ KUTUSU */
+    .guide-box {
+      border: 1px solid #bfdbfe;
+      background: #f8fafc;
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #dbeafe;
+      padding-bottom: 8px;
+    }
+
+    .guide-header h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .guide-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .guide-tab-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .guide-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .guide-purpose-card {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.79rem;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    .guide-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .guide-item-label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .copy-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #0f172a;
+      word-break: break-all;
+    }
+
+    .btn-copy-mini {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-copy-mini.copied {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .guide-checklist {
+      padding-left: 18px;
+      font-size: 0.78rem;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* SAĞ ÖN İZLEME PANELİ */
+    .preview-panel {
+      flex: 1;
+      background: var(--bg-preview-area);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .preview-toolbar {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .preview-toolbar-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-toolbar {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #475569;
+      background: #334155;
+      color: #ffffff;
+      transition: background 0.2s;
+    }
+
+    .btn-toolbar:hover {
+      background: #475569;
+    }
+
+    .btn-toolbar-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .btn-toolbar-primary:hover {
+      background: #0369a1;
+    }
+
+    .preview-viewport {
+      flex: 1;
+      padding: 24px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .a4-scale-wrapper {
+      transform-origin: top center;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* GERÇEK A4 BELGE MİZANPAJI (210mm x 297mm) */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 15mm 18mm 14mm 18mm;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11.5pt;
+      line-height: 1.48;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ro-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .ro-header svg {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 4px auto;
+      display: block;
+    }
+
+    .ro-ministry {
+      font-size: 10pt;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      line-height: 1.25;
+    }
+
+    .ro-form-code {
+      text-align: right;
+      font-size: 10pt;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .ro-dosar-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: 6px 0 12px 0;
+      font-size: 11pt;
+    }
+
+    .ro-dosar-box {
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .ro-salutation {
+      text-align: center;
+      font-weight: bold;
+      font-size: 12pt;
+      margin: 10px 0 14px 0;
+    }
+
+    .ro-body p {
+      text-align: justify;
+      text-indent: 10mm;
+      margin-bottom: 10px;
+    }
+
+    .ro-body p.no-indent {
+      text-indent: 0;
+    }
+
+    .fill-slot {
+      font-weight: bold;
+      border-bottom: 1px dotted #000000;
+      padding: 0 3px;
+    }
+
+    .fill-slot.is-empty {
+      font-weight: normal;
+      border-bottom: none;
+      color: #444444;
+    }
+
+    .dotted-line-row {
+      border-bottom: 1px dotted #000000;
+      min-height: 21px;
+      margin-bottom: 5px;
+      font-weight: bold;
+      padding-left: 4px;
+    }
+
+    .ro-signature-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 24px;
+      padding: 0 8mm;
+      font-size: 11.5pt;
+    }
+
+    .ro-footer {
+      border-top: 1px solid #000000;
+      padding-top: 6px;
+      margin-top: 18px;
+      font-size: 8.5pt;
+      line-height: 1.3;
+      text-align: center;
+      color: #111111;
+    }
+
+    /* TOAST BİLDİRİMİ */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MOBİL VE TABLET UYUMU */
+    @media (max-width: 960px) {
+      .main-workspace {
+        flex-direction: column;
+      }
+
+      .form-panel {
+        width: 100% !important;
+        max-width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-resizer {
+        display: none;
+      }
+
+      .form-type-selector,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-viewport {
+        padding: 12px;
+      }
+    }
+
+    /* YAZDIRMA / PDF ÇIKTISI STİLLERİ */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
+
+      .app-header,
+      .form-panel,
+      .panel-resizer,
+      .preview-toolbar,
+      .toast {
+        display: none !important;
+      }
+
+      .main-workspace,
+      .preview-panel,
+      .preview-viewport,
+      .a4-scale-wrapper {
+        display: block !important;
+        width: 210mm !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        transform: none !important;
+        overflow: visible !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
     <div class="app-header-title">
-      <h1>Arzuhalci V2.1</h1>
+      <h1>Arzuhalci V2.2</h1>
       <p>Autoritatea Națională pentru Cetățenie (ANC) — Formular nr. 6 &amp; Formular nr. 19</p>
     </div>
     <div class="header-actions">
-<!-- ... existing code ... -->
+      <span class="developer-badge">Hazırlayan ve Geliştiren: Aytekin Topçu</span>
+      <button type="button" id="btnFillSample" class="btn-header">Örnek Doldur</button>
+      <button type="button" id="btnReset" class="btn-header">Temizle</button>
+      <button type="button" id="btnJumpPreview" class="btn-header btn-header-accent">Ön İzlemeye Git</button>
+    </div>
+  </header>
+
+  <main class="main-workspace">
+    <!-- SOL PANEL: FORM VE GÖNDERİM REHBERİ -->
+    <section class="form-panel" id="formPanel">
+      <!-- DİLEKÇE TÜRÜ SEÇİMİ -->
+      <div class="form-type-selector">
+        <button type="button" id="cardSelectF6" class="type-card active" aria-pressed="true">
+          <span class="type-card-badge">Formular nr. 6</span>
+          <span class="type-card-title">Dosya Durumu Sorgulama</span>
+          <span class="type-card-desc">Stadiu dosar — Başvuru aşamasını öğrenme dilekçesi</span>
+        </button>
+
+        <button type="button" id="cardSelectF19" class="type-card" aria-pressed="false">
+          <span class="type-card-badge">Formular nr. 19</span>
+          <span class="type-card-title">Adres / Tebligat Bildirimi</span>
+          <span class="type-card-desc">Comunicare corespondență — İkamet adresi güncelleme</span>
+        </button>
+      </div>
+
+      <!-- KVKK BİLGİLENDİRME -->
+      <div class="privacy-banner">
+        <span>🔒</span>
+        <div>
+          <strong>Gizlilik Güvencesi:</strong> Girdiğiniz kişisel veriler hiçbir sunucuya gönderilmez ve kaydedilmez. Tüm işlemler yalnızca kendi tarayıcınızda gerçekleşir.
+        </div>
+      </div>
+
+      <form id="petitionForm" novalidate>
+        <!-- FORM 19 BAŞVURU SAHİBİ / VEKİL SEÇİMİ -->
+        <div id="f19RoleSection" class="form-section hidden" style="margin-bottom: 14px;">
+          <div class="form-section-title">Başvuru Sıfatı (Formular nr. 19)</div>
+          <div class="form-group">
+            <label for="f19Role">Dilekçeyi Kim Sunuyor?</label>
+            <select id="f19Role" class="form-control">
+              <option value="titular">Başvuru Sahibinin Kendisi (Titular)</option>
+              <option value="mandatar">Vekil / Avukat Aracılığıyla (Mandatar)</option>
+            </select>
+          </div>
+          <div id="f19MandatarBox" class="form-group hidden">
+            <label for="mandatarName">Vekil / Avukat Adı Soyadı<span class="req-star">*</span></label>
+            <input type="text" id="mandatarName" class="form-control" placeholder="Örn: AV. ION POPESCU" />
+          </div>
+        </div>
+
+        <!-- 1. KİŞİSEL BİLGİLER -->
+        <div class="form-section" style="margin-bottom: 14px;">
+          <div class="form-section-title" id="personalSectionLabel">1. Kimlik ve Kişisel Bilgiler</div>
+
+          <div class="form-grid-2">
+            <div class="form-group" id="groupGender">
+              <label for="gender">Cinsiyet <span class="hint-inline">(Romence ek uyumu)</span><span class="req-star">*</span></label>
+              <select id="gender" class="form-control">
+                <option value="">Seçiniz...</option>
+                <option value="M">Erkek (Subsemnatul / fiul)</option>
+                <option value="F">Kadın (Subsemnata / fiica)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fullName" id="labelFullName">Ad Soyad<span class="req-star">*</span></label>
+              <input type="text" id="fullName" class="form-control" placeholder="Örn: AHMET YILMAZ" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="fatherName">Baba Adı <span class="hint-inline">(fiul/fiica lui)</span><span class="req-star">*</span></label>
+              <input type="text" id="fatherName" class="form-control" placeholder="Örn: MEHMET" />
+            </div>
+
+            <div class="form-group">
+              <label for="motherName">Anne Adı <span class="hint-inline">(și al/a)</span><span class="req-star">*</span></label>
+              <input type="text" id="motherName" class="form-control" placeholder="Örn: AYŞE" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="birthDate">Doğum Tarihi<span class="req-star">*</span></label>
+              <input type="date" id="birthDate" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label for="birthPlace">Doğum Yeri ve Ülke<span class="req-star">*</span></label>
+              <input type="text" id="birthPlace" class="form-control" placeholder="Örn: ESKİŞEHİR / TURCIA" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. PASAPORT VE ADRES BİLGİLERİ -->
+        <div class="form-section" style="margin-bottom: 14px;">
+          <div class="form-section-title" id="addressSectionLabel">2. Pasaport ve İkamet Bilgileri</div>
+
+          <div class="form-group" id="groupPassport">
+            <label for="passportFull">Pasaport Seri ve Numarası <span class="hint-inline">(Bitişik yazabilirsiniz)</span><span class="req-star">*</span></label>
+            <input type="text" id="passportFull" class="form-control" placeholder="Örn: U12345678" />
+          </div>
+
+          <div class="form-group">
+            <label for="currentAddress" id="labelCurrentAddress">Mevcut İkamet Adresi <span class="hint-inline">(Domiciliu)</span><span class="req-star">*</span></label>
+            <textarea id="currentAddress" rows="2" class="form-control" placeholder="Örn: Cumhuriyet Mah. Atatürk Cad. No:10 D:4 Odunpazarı / Eskişehir, Turcia"></textarea>
+            <span id="singleAddressHelpText" class="help-text hidden">Girilen adres dilekçedeki 5 satırlık tebligat adresi alanına otomatik olarak bölünerek yerleştirilir.</span>
+          </div>
+
+          <div class="form-group" id="groupResidenceAddress">
+            <label for="residenceAddress">Varsa Geçici / Romanya İkamet Adresi <span class="hint-inline">(Reședință - İsteğe bağlı)</span></label>
+            <input type="text" id="residenceAddress" class="form-control" placeholder="Boş bırakılabilir" />
+          </div>
+        </div>
+
+        <!-- 3. BAŞVURU VE İLETİŞİM BİLGİLERİ -->
+        <div class="form-section">
+          <div class="form-section-title">3. ANC Dosya ve İletişim Bilgileri</div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="dosarNr">ANC Dosya No <span class="hint-inline">(Nr. Dosar)</span><span class="req-star">*</span></label>
+              <input type="text" id="dosarNr" class="form-control" placeholder="Örn: 48291/2023" />
+            </div>
+
+            <div class="form-group" id="groupApplicationDate">
+              <label for="applicationDate">Başvuru Tarihi <span class="hint-inline">(Data depunerii)</span><span class="req-star">*</span></label>
+              <input type="date" id="applicationDate" class="form-control" />
+            </div>
+          </div>
+          <span id="dosarHelpText" class="help-text">Hem sağ üstteki <strong>Dosar nr.</strong> hem de metin içindeki <strong>înregistrată sub nr.</strong> alanına otomatik yerleştirilir.</span>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="docDate">Dilekçe Tarihi <span class="hint-inline">(Data)</span><span class="req-star">*</span></label>
+              <input type="date" id="docDate" class="form-control" />
+            </div>
+
+            <div class="form-group" id="groupEmail">
+              <label for="email">E-posta Adresi <span class="hint-inline">(Cevabın geleceği adres)</span><span class="req-star">*</span></label>
+              <input type="email" id="email" class="form-control" placeholder="ornek@eposta.com" />
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- İNDİRME BUTONLARI -->
+      <div class="download-box">
+        <div id="validationStatus" class="validation-status">
+          Zorunlu (*) alanları doldurduğunuzda PDF/Word indirme aktifleşecektir.
+        </div>
+        <button type="button" id="btnDownloadPdf" class="btn-primary-download" disabled>
+          <span>📄</span>
+          <span id="downloadBtnText">Formular 6 PDF İndir / Yazdır</span>
+        </button>
+        <button type="button" id="btnDownloadDoc" class="btn-word-alt" disabled>
+          Alternatif: Word Belgesi (.doc) Olarak İndir
+        </button>
+      </div>
+
+      <!-- GÖNDERİM REHBERİ VE GEREKLİ EK BELGELER -->
+      <div class="guide-box">
+        <div class="guide-header">
+          <h3>📮 Gönderim Rehberi ve Ek Belgeler</h3>
+          <div class="guide-tabs" role="tablist">
+            <button type="button" id="guideTabF6" class="guide-tab-btn active" role="tab" aria-selected="true">Formular nr. 6</button>
+            <button type="button" id="guideTabF19" class="guide-tab-btn" role="tab" aria-selected="false">Formular nr. 19</button>
+          </div>
+        </div>
+
+        <!-- KULLANIM AMACI -->
+        <div id="guidePurposeF6" class="guide-purpose-card">
+          <strong>Formular nr. 6 Ne Zaman Gönderilir?</strong><br />
+          Vatandaşlık başvurunuzun (<em>stadiu dosar</em>) komisyondaki güncel inceleme aşamasını resmi olarak öğrenmek için kullanılır. Başvurunuzdan sonra ortalama <strong>6 ayda bir</strong> veya uzun süre haber alamadığınız durumlarda göndermeniz önerilir.
+        </div>
+
+        <div id="guidePurposeF19" class="guide-purpose-card hidden">
+          <strong>Formular nr. 19 Ne Zaman Gönderilir?</strong><br />
+          Başvuru sırasında beyan ettiğiniz ikamet adresiniz değiştiğinde veya ANC tarafından gönderilecek resmi tebligatların (eksik evrak bildirimi, yemin daveti vb.) güncel adresinize/avukatınıza ulaşmasını sağlamak istediğinizde gönderilmelidir.
+        </div>
+
+        <!-- 1. E-POSTA ADRESİ -->
+        <div class="guide-item">
+          <span class="guide-item-label">1. Gönderilecek Resmi ANC E-posta Adresi:</span>
+          <div class="copy-row">
+            <code id="guideEmailAddress" class="copy-code">cetatenie@just.ro</code>
+            <button type="button" id="btnCopyEmail" class="btn-copy-mini">Kopyala</button>
+          </div>
+        </div>
+
+        <!-- 2. KONU BAŞLIĞI -->
+        <div class="guide-item">
+          <span class="guide-item-label">2. E-posta Konu Başlığı (Otomatik Oluşturulur):</span>
+          <div class="copy-row">
+            <code id="guideSubjectPreview" class="copy-code">Solicitare stadiu dosar nr. [DOSYA_NO] - [AD_SOYAD]</code>
+            <button type="button" id="btnCopySubject" class="btn-copy-mini">Konuyu Kopyala</button>
+          </div>
+        </div>
+
+        <!-- 3. GEREKLİ EK BELGELER -->
+        <div class="guide-item">
+          <span id="guideChecklistTitle" class="guide-item-label">3. Formular nr. 6 İçin E-postaya Eklenecek Belgeler:</span>
+          <ul id="guideChecklistF6" class="guide-checklist">
+            <li><strong>Islak İmzalı Dilekçe (PDF veya net tarama):</strong> İndirdiğiniz Formular nr. 6 dilekçesinin çıktısını alıp imzaladıktan sonra taranmış hali.</li>
+            <li><strong>Pasaport Fotokopisi:</strong> Kimlik bilgilerinin ve fotoğrafın yer aldığı sayfanın renkli taraması.</li>
+            <li><strong>Başvuru Kayıt Fişi (Dovada înregistrării):</strong> Başvuru sırasında verilen dosya numarası (<em>Nr. dosar</em>) barkodlu/mühürlü belge.</li>
+          </ul>
+          <ul id="guideChecklistF19" class="guide-checklist hidden">
+            <li><strong>Islak İmzalı Dilekçe (PDF veya net tarama):</strong> İndirdiğiniz Formular nr. 19 dilekçesinin çıktısını alıp imzaladıktan sonra taranmış hali.</li>
+            <li><strong>Pasaport Fotokopisi:</strong> Başvuru sahibinin geçerli pasaportunun kimlik sayfası.</li>
+            <li><strong>Güncel İkametgah Belgesi:</strong> e-Devlet üzerinden alınan barkodlu <em>Yerleşim Yeri (İkametgah) Belgesi</em> (tercihen yeminli Romence/İngilizce tercümesiyle birlikte).</li>
+            <li><strong>Başvuru Kayıt Fişi &amp; Varsa Vekaletname:</strong> Dosya kayıt belgesi ve avukat aracılığıyla gönderiliyorsa noter onaylı vekaletname (<em>Împuternicire avocațială / Procură</em>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SÜRÜKLENEBİLİR AYIRICI -->
+    <div class="panel-resizer" id="panelResizer" title="Panel genişliğini ayarlamak için sürükleyin (Sıfırlamak için çift tıklayın)"></div>
+
+    <!-- SAĞ PANEL: CANLI A4 ÖN İZLEME -->
+    <section class="preview-panel" id="previewSection">
+      <div class="preview-toolbar">
+        <div class="preview-toolbar-title">
+          <span>📄</span>
+          <span id="previewHeaderLabel">Canlı A4 Ön İzleme — Formular nr. 6</span>
+        </div>
+        <div class="preview-toolbar-actions">
+          <button type="button" id="btnToolbarPdf" class="btn-toolbar btn-toolbar-primary">PDF İndir / Yazdır</button>
+          <button type="button" id="btnToolbarDoc" class="btn-toolbar">Word İndir (.doc)</button>
+        </div>
+      </div>
+
+      <div class="preview-viewport" id="previewViewport">
+        <div class="a4-scale-wrapper" id="a4ScaleWrapper">
+          <!-- A4 SAYFASI -->
+          <div class="a4-sheet" id="a4Sheet">
+            <div>
+              <!-- ROMANYA DEVLET BAŞLIĞI -->
+              <div class="ro-header">
+                <svg id="romaniaEmblemSvg" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-label="Stema României">
+                  <path d="M20,12 L80,12 L80,58 C80,82 50,98 50,98 C50,98 20,82 20,58 Z" fill="#002B7F" stroke="#111111" stroke-width="2.5"/>
+                  <path d="M36,12 L64,12 L64,90 C56,95 50,98 50,98 C50,98 44,95 36,90 Z" fill="#FCD116"/>
+                  <path d="M64,12 L80,12 L80,58 C80,73 72,84 64,90 Z" fill="#CE1126"/>
+                  <path d="M50,24 C42,24 37,32 39,42 L31,52 L39,55 L35,72 L50,64 L65,72 L61,55 L69,52 L61,42 C63,32 58,24 50,24 Z" fill="#FCD116" stroke="#111111" stroke-width="2"/>
+                  <rect x="43" y="38" width="14" height="18" rx="3" fill="#CE1126" stroke="#111111" stroke-width="1.5"/>
+                  <path d="M50,41 L50,53 M45,46 L55,46" stroke="#FFFFFF" stroke-width="2"/>
+                </svg>
+                <div class="ro-ministry">
+                  MINISTERUL JUSTIȚIEI<br />
+                  AUTORITATEA NAȚIONALĂ PENTRU CETĂȚENIE
+                </div>
+              </div>
+
+              <!-- FORMULAR NR. 6 İÇERİĞİ -->
+              <div id="previewF6">
+                <div class="ro-form-code">Formular nr. 6</div>
+                <div class="ro-dosar-row">
+                  <div class="ro-dosar-box">
+                    Dosar nr. <span id="prevDosarNrTop" class="fill-slot is-empty">....................</span><br />
+                    Data <span id="prevTopDate" class="fill-slot is-empty">....................</span>
+                  </div>
+                </div>
+
+                <div class="ro-salutation">Doamnă/Domnule Președinte,</div>
+
+                <div class="ro-body">
+                  <p>
+                    <span id="prevSubsemnat">Subsemnatul/Subsemnata</span>
+                    <span id="prevFullName" class="fill-slot is-empty">............................................................</span>,
+                    <span id="prevFiul">fiul/fiica</span> lui
+                    <span id="prevFatherName" class="fill-slot is-empty">..............................</span> și al/a
+                    <span id="prevMotherName" class="fill-slot is-empty">..............................</span>,
+                    <span id="prevNascut">născut/ă</span> la data de
+                    <span id="prevBirthDate" class="fill-slot is-empty">........................</span>,
+                    în localitatea <span id="prevBirthPlace" class="fill-slot is-empty">............................................</span>,
+                    posesor/posesoare al/a pașaportului seria
+                    <span id="prevPassportSeries" class="fill-slot is-empty">........</span> nr.
+                    <span id="prevPassportNumber" class="fill-slot is-empty">......................</span>,
+                    cu domiciliul actual în
+                    <span id="prevCurrentAddress" class="fill-slot is-empty">....................................................................................</span>
+                    și reședința în
+                    <span id="prevResidenceAddress" class="fill-slot is-empty">....................................................................</span>,
+                    vă rog să binevoiți a-mi comunica stadiul în care se află cererea mea de redobândire/acordare a cetățeniei române, depusă la data de
+                    <span id="prevApplicationDate" class="fill-slot is-empty">........................</span>,
+                    înregistrată sub nr. <span id="prevDosarNrBody" class="fill-slot is-empty">................................</span>.
+                  </p>
+                  <p>
+                    Solicit ca răspunsul să îmi fie comunicat la adresa de poștă electronică (e-mail):
+                    <span id="prevEmail" class="fill-slot is-empty">....................................................</span>.
+                  </p>
+                  <p>Vă mulțumesc.</p>
+                </div>
+              </div>
+
+              <!-- FORMULAR NR. 19 İÇERİĞİ -->
+              <div id="previewF19" class="hidden">
+                <div class="ro-form-code">Formular nr. 19</div>
+                <div class="ro-salutation" style="margin-top: 16px;">Doamnă/Domnule Președinte,</div>
+
+                <div class="ro-body">
+                  <p>
+                    Subsemnatul/Subsemnata <span id="f19SubsemnatName" class="fill-slot is-empty">..........................................................................</span>,
+                    titular al dosarului nr. <span id="f19TitularDosarNum" class="fill-slot is-empty">........................</span>/A/Rd/R/<span id="f19TitularDosarYear" class="fill-slot is-empty">................</span>,
+                    fiul/fiica lui <span id="f19TitularFather" class="fill-slot is-empty">........................................</span> și al/a <span id="f19TitularMother" class="fill-slot is-empty">........................................</span>,
+                    născut/ă la data de <span id="f19TitularBirthDate" class="fill-slot is-empty">........................</span>,
+                    în localitatea <span id="f19TitularBirthPlace" class="fill-slot is-empty">....................................................</span>,
+                    cu domiciliul în <span id="f19TitularAddress" class="fill-slot is-empty">........................................................................................................................</span>,
+                  </p>
+                  <p>
+                    respectiv mandatar al numitului/numitei <span id="f19ClientName" class="fill-slot is-empty">.........................................................</span>,
+                    fiul/fiica lui <span id="f19ClientFather" class="fill-slot is-empty">........................................</span> și al/a <span id="f19ClientMother" class="fill-slot is-empty">........................................</span>,
+                    născut/ă la data de <span id="f19ClientBirthDate" class="fill-slot is-empty">........................</span>,
+                    în localitatea <span id="f19ClientBirthPlace" class="fill-slot is-empty">....................................................</span>,
+                    titular al dosarului nr. <span id="f19ClientDosarNum" class="fill-slot is-empty">........................</span>/A/Rd/R/<span id="f19ClientDosarYear" class="fill-slot is-empty">................</span>,
+                  </p>
+                  <p>
+                    prin prezenta vă solicit ca întreaga corespondență privind dosarul menționat mai sus să îmi fie comunicată la următoarea adresă:
+                  </p>
+                  <div style="margin: 10px 0 12px 0;">
+                    <div class="dotted-line-row" id="f19AddrLine1">&nbsp;</div>
+                    <div class="dotted-line-row" id="f19AddrLine2">&nbsp;</div>
+                    <div class="dotted-line-row" id="f19AddrLine3">&nbsp;</div>
+                    <div class="dotted-line-row" id="f19AddrLine4">&nbsp;</div>
+                    <div class="dotted-line-row" id="f19AddrLine5">&nbsp;</div>
+                  </div>
+                  <p>Vă mulțumesc.</p>
+                </div>
+              </div>
+
+              <!-- ORTAK TARİH VE İMZA BLOĞU -->
+              <div class="ro-signature-row">
+                <div>Data: <span id="prevBottomDate" class="fill-slot is-empty">....................</span></div>
+                <div style="text-align: center;">
+                  Semnătura,<br /><br />
+                  ........................................
+                </div>
+              </div>
+            </div>
+
+            <!-- RESMİ KURUM ALT BİLGİSİ -->
+            <div class="ro-footer">
+              Str. Smârdan nr. 3, Sector 3, București, România • Tel.: +40 21 315 36 82 • Fax: +40 21 315 36 91<br />
+              E-mail: cetatenie@just.ro • Web: http://cetatenie.just.ro
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // =========================================================================
@@ -44,7 +1171,6 @@
       const validationStatus = document.getElementById('validationStatus');
       const toastEl = document.getElementById('toast');
 
-      // Null-safe olay dinleyici yardımcı fonksiyonu
       function on(elOrId, eventName, handler) {
         const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
         if (el) {
@@ -54,7 +1180,7 @@
       }
 
       // =========================================================================
-      // 2. YARDIMCI FONKSİYONLAR (TARİH, PASAPORT, DOSYA NO, METİN BÖLME)
+      // 2. YARDIMCI FONKSİYONLAR
       // =========================================================================
       function showToast(msg) {
         if (!toastEl) return;
@@ -155,7 +1281,7 @@
       }
 
       // =========================================================================
-      // 3. GÖNDERİM REHBERİ SEKME VE DİNAMİK KONU BAŞLIĞI YÖNETİMİ
+      // 3. GÖNDERİM REHBERİ YÖNETİMİ
       // =========================================================================
       function updateGuidePanel() {
         const isF6 = activeGuideType === 'F6';
@@ -253,7 +1379,6 @@
         activeFormType = type === 'F19' ? 'F19' : 'F6';
         const isF6 = activeFormType === 'F6';
 
-        // Kart seçim durumları
         if (cardSelectF6) {
           cardSelectF6.classList.toggle('active', isF6);
           cardSelectF6.setAttribute('aria-pressed', String(isF6));
@@ -263,7 +1388,6 @@
           cardSelectF19.setAttribute('aria-pressed', String(!isF6));
         }
 
-        // Ön izleme panelleri ve başlıklar
         toggleHidden('previewF6', !isF6);
         toggleHidden('previewF19', isF6);
 
@@ -281,7 +1405,6 @@
             : 'Formular 19 PDF İndir / Yazdır';
         }
 
-        // Form alan görünürlükleri
         toggleHidden('f19RoleSection', isF6);
         toggleHidden('groupGender', !isF6);
         toggleHidden('groupPassport', !isF6);
@@ -290,7 +1413,6 @@
         toggleHidden('groupEmail', !isF6);
         toggleHidden('singleAddressHelpText', isF6);
 
-        // Etiket ve yardım metinleri
         const addressSectionLabel = document.getElementById('addressSectionLabel');
         if (addressSectionLabel) {
           addressSectionLabel.textContent = isF6
@@ -312,7 +1434,6 @@
             : 'Girilen dosya numarası (ör. 12345/2023) otomatik olarak <strong>nr. 12345/A/Rd/R/2023</strong> biçiminde yerleştirilir.';
         }
 
-        // Gönderim rehberi sekmesini de seçilen dilekçeyle senkronize et
         switchGuideTab(activeFormType);
         updatePreview();
       }
@@ -383,7 +1504,6 @@
         const upperFullName = (fields.fullName?.value || '').trim().toUpperCase();
         const upperMandatarName = (fields.mandatarName?.value || '').trim().toUpperCase();
 
-        // Ortak alt tarih
         const bottomDateEl = document.getElementById('prevBottomDate');
         if (bottomDateEl) {
           bottomDateEl.textContent = docDateFormatted || '....................';
@@ -491,19 +1611,15 @@
 
         updateGuidePanel();
         validateFormState();
-        if (typeof fitA4Preview === 'function') {
-          fitA4Preview();
-        }
+        fitA4Preview();
       }
 
-      // Tüm form alanlarına dinleyici bağla
       Object.values(fields).forEach((el) => {
         if (!el) return;
         el.addEventListener('input', updatePreview);
         el.addEventListener('change', updatePreview);
       });
 
-      // Örnek Doldur, Temizle ve Mobil Ön İzlemeye Git Butonları
       on('btnFillSample', 'click', () => {
         const todayIso = new Date().toISOString().split('T')[0];
         if (fields.f19Role) fields.f19Role.value = 'titular';
@@ -540,11 +1656,135 @@
       });
 
       // =========================================================================
-      // 6. RESPONSIVE A4 ÖLÇEKLEME (OTOMATİK EKRANA SIĞDIRMA VE PDF)
+      // 6. RESPONSIVE A4 ÖLÇEKLEME VE SÜRÜKLENEBİLİR PANEL AYIRICI
       // =========================================================================
       const previewViewport = document.getElementById('previewViewport');
-// ... existing code ...
-      // Başlangıçta Romanya armasını PNG'ye dönüştür ve Formular 6 modunda başlat
+      const a4ScaleWrapper = document.getElementById('a4ScaleWrapper');
+      const a4Sheet = document.getElementById('a4Sheet');
+
+      function fitA4Preview() {
+        if (!previewViewport || !a4ScaleWrapper || !a4Sheet) return;
+        const availableWidth = previewViewport.clientWidth - 36;
+        const sheetWidth = a4Sheet.offsetWidth || 794;
+        const scale = availableWidth < sheetWidth ? Math.max(0.35, availableWidth / sheetWidth) : 1;
+        a4ScaleWrapper.style.transform = `scale(${scale})`;
+        a4ScaleWrapper.style.height = `${a4Sheet.offsetHeight * scale}px`;
+      }
+
+      window.addEventListener('resize', fitA4Preview);
+
+      const panelResizer = document.getElementById('panelResizer');
+      const formPanel = document.getElementById('formPanel');
+      let isResizing = false;
+
+      if (panelResizer && formPanel) {
+        panelResizer.addEventListener('mousedown', () => {
+          isResizing = true;
+          panelResizer.classList.add('is-dragging');
+          document.body.style.cursor = 'col-resize';
+        });
+
+        panelResizer.addEventListener('dblclick', () => {
+          formPanel.style.width = '560px';
+          fitA4Preview();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isResizing) return;
+          const minW = 340;
+          const maxW = Math.min(window.innerWidth * 0.72, window.innerWidth - 320);
+          const nextW = Math.max(minW, Math.min(maxW, e.clientX));
+          formPanel.style.width = `${nextW}px`;
+          fitA4Preview();
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isResizing) return;
+          isResizing = false;
+          panelResizer.classList.remove('is-dragging');
+          document.body.style.cursor = '';
+        });
+      }
+
+      // =========================================================================
+      // 7. PDF VE WORD (.DOC) İNDİRME FONKSİYONLARI
+      // =========================================================================
+      function downloadPdfDocument() {
+        const originalTitle = document.title;
+        const safeName = ((fields.fullName?.value || 'Basvuru_Sahibi').trim().replace(/\s+/g, '_'));
+        document.title = activeFormType === 'F6'
+          ? `Formular_6_Durum_Sorgulama_${safeName}`
+          : `Formular_19_Adres_Bildirimi_${safeName}`;
+
+        window.print();
+
+        setTimeout(() => {
+          document.title = originalTitle;
+        }, 800);
+      }
+
+      function downloadWordDocument() {
+        if (!a4Sheet) return;
+        const clone = a4Sheet.cloneNode(true);
+        clone.querySelectorAll('.hidden').forEach((el) => el.remove());
+
+        const svgEl = clone.querySelector('#romaniaEmblemSvg');
+        if (svgEl && emblemPngDataUrl) {
+          const img = document.createElement('img');
+          img.src = emblemPngDataUrl;
+          img.width = 48;
+          img.height = 48;
+          svgEl.replaceWith(img);
+        }
+
+        const safeName = ((fields.fullName?.value || 'Basvuru_Sahibi').trim().replace(/\s+/g, '_'));
+        const fileName = activeFormType === 'F6'
+          ? `Formular_6_Durum_Sorgulama_${safeName}.doc`
+          : `Formular_19_Adres_Bildirimi_${safeName}.doc`;
+
+        const htmlContent = `
+          <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                xmlns:w='urn:schemas-microsoft-com:office:word'
+                xmlns='http://www.w3.org/TR/REC-html40'>
+          <head>
+            <meta charset='utf-8'>
+            <title>${fileName}</title>
+            <style>
+              @page { size: A4; margin: 15mm 18mm 14mm 18mm; }
+              body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.48; color: #000000; }
+              .ro-header { text-align: center; margin-bottom: 10px; }
+              .ro-ministry { font-size: 10pt; font-weight: bold; }
+              .ro-form-code { text-align: right; font-size: 10pt; font-weight: bold; }
+              .ro-dosar-row { text-align: right; margin: 6px 0 12px 0; }
+              .ro-salutation { text-align: center; font-weight: bold; font-size: 12pt; margin: 10px 0 14px 0; }
+              p { text-align: justify; text-indent: 10mm; margin-bottom: 10px; }
+              .fill-slot { font-weight: bold; }
+              .dotted-line-row { border-bottom: 1px dotted #000000; min-height: 20px; margin-bottom: 5px; font-weight: bold; }
+              .ro-footer { border-top: 1px solid #000000; padding-top: 6px; margin-top: 20px; font-size: 8.5pt; text-align: center; }
+            </style>
+          </head>
+          <body>${clone.innerHTML}</body>
+          </html>
+        `;
+
+        const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Word (.doc) belgesi indirildi.');
+      }
+
+      on(btnDownloadPdf, 'click', downloadPdfDocument);
+      on('btnToolbarPdf', 'click', downloadPdfDocument);
+      on(btnDownloadDoc, 'click', downloadWordDocument);
+      on('btnToolbarDoc', 'click', downloadWordDocument);
+
+      // Başlangıç kurulumu
       convertEmblemSvgToPng();
       switchFormType('F6');
     });
