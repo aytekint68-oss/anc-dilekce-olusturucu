@@ -795,7 +795,7 @@
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
     <div class="app-header-title">
-      <h1>Arzuhalci V2.5</h1>
+      <h1>Arzuhalci V2.6</h1>
       <p>Autoritatea Națională pentru Cetățenie (ANC) — Formular nr. 6 &amp; Formular nr. 19</p>
     </div>
     <div class="header-actions">
@@ -930,7 +930,7 @@
               <input type="date" id="applicationDate" class="form-control" />
             </div>
           </div>
-          <span id="dosarHelpText" class="help-text">Hem sağ üstteki <strong>Dosar nr.</strong> hem de metin içindeki <strong>înregistrată sub nr.</strong> alanına otomatik yerleştirilir.</span>
+          <span id="dosarHelpText" class="help-text">Hem sağ üstteki <strong>Dosar nr.</strong> hem de metin içindeki <strong>înregistrată sub nr.</strong> alanına; başvuru tarihi ise sağ üstteki <strong>Data</strong> ve metin içindeki <strong>depusă la data de</strong> alanına otomatik yerleştirilir.</span>
 
           <div class="form-grid-2">
             <div class="form-group">
@@ -1497,7 +1497,7 @@
         const dosarHelpText = document.getElementById('dosarHelpText');
         if (dosarHelpText) {
           dosarHelpText.innerHTML = isF6
-            ? 'Hem sağ üstteki <strong>Dosar nr.</strong> hem de metin içindeki <strong>înregistrată sub nr.</strong> alanına otomatik yerleştirilir.'
+            ? 'Hem sağ üstteki <strong>Dosar nr.</strong> hem de metin içindeki <strong>înregistrată sub nr.</strong> alanına; başvuru tarihi ise sağ üstteki <strong>Data</strong> ve metin içindeki <strong>depusă la data de</strong> alanına otomatik yerleştirilir.'
             : 'Girilen dosya numarası (ör. 12345/2023) otomatik olarak <strong>nr. 12345/Rd/2023</strong> biçiminde yerleştirilir.';
         }
 
@@ -1598,7 +1598,7 @@
           const passportParsed = parsePassport(fields.passportFull?.value);
 
           setSlot('prevDosarNrTop', fields.dosarNr?.value, '....................');
-          setSlot('prevTopDate', docDateFormatted, '....................');
+          setSlot('prevTopDate', appDateFormatted, '....................');
           setSlot('prevFullName', upperFullName, '............................................................');
           setSlot('prevFatherName', fields.fatherName?.value, '..............................');
           setSlot('prevMotherName', fields.motherName?.value, '..............................');
